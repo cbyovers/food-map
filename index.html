@@ -21,7 +21,7 @@
   </header>
   <ul id="list"></ul>
 </aside>
-<main><div id="map"></div><div id="legend"><button data-pick="all" class="on">전체</button><button data-pick="cheap"><span class="cheap"></span>만원 이하</button><button data-pick="good"><span></span>착한가격업소</button><button data-pick="visit"><span class="value"></span>갓푸드가 다녀온 곳</button><label id="range"><input id="price" type="range" min="3000" max="20500" step="500" value="20500" aria-label="금액 상한"><input id="min" type="number" min="0" step="500" placeholder="부터" aria-label="최소 금액">~<input id="max" type="number" min="0" step="500" placeholder="까지" aria-label="최대 금액">원</label></div><small id="credit">역 위치 © OpenStreetMap contributors</small><button id="none" hidden></button><button id="here" type="button">내 위치</button></main>
+<main><div id="map"></div><div id="legend"><button data-pick="all" class="on">전체</button><button data-pick="cheap"><span class="cheap"></span>만원 이하</button><button data-pick="good"><span></span>착한가격<i class="long">업소</i></button><button data-pick="visit"><span class="value"></span><i class="long">갓푸드가 </i>다녀온 곳</button><button id="priceToggle" type="button" aria-expanded="false">금액 ▾</button><label id="range"><input id="price" type="range" min="3000" max="20500" step="500" value="20500" aria-label="금액 상한"><input id="min" type="number" min="0" step="500" placeholder="부터" aria-label="최소 금액">~<input id="max" type="number" min="0" step="500" placeholder="까지" aria-label="최대 금액">원</label></div><small id="credit">역 위치 © OpenStreetMap contributors</small><button id="none" hidden></button><button id="here" type="button">내 위치</button></main>
 <dialog id="editor">
   <form method="dialog">
     <h2>업소 정보</h2>

@@ -532,13 +532,19 @@ $("#sort").addEventListener("change", () => {
   if ($("#sort").value === "views") { $("#list").scrollTop = 0; }
   render();
 });
+// 휴대폰에서는 금액 막대를 접어 두고 누를 때만 편다
+$("#priceToggle").addEventListener("click", () => {
+  const open = $("#legend").classList.toggle("price-open");
+  $("#priceToggle").setAttribute("aria-expanded", open);
+  $("#priceToggle").textContent = open ? "금액 ▴" : "금액 ▾";
+});
 $("#legend").addEventListener("click", (e) => {
   const b = e.target.closest("button");
-  if (!b) return;
+  if (!b?.dataset.pick) return;
   pick = b.dataset.pick;
   // 전체: 필터·검색까지 모두 해제
   if (pick === "all") { filter = "전체"; $("#q").value = ""; $("#sido").value = ""; $("#gun").value = ""; $("#food").value = ""; $("#price").value = $("#price").max; $("#min").value = ""; $("#max").value = ""; }
-  document.querySelectorAll("#legend button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll("#legend button[data-pick]").forEach((x) => x.classList.toggle("on", x === b));
   render();
 });
 for (const id of ["#sido", "#gun"])

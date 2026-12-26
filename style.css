@@ -65,4 +65,15 @@ dialog h2{font-size:17px;margin:0 0 8px}
 label{display:block;font-size:13px;margin-bottom:8px}
 label input,label textarea{display:block;width:100%;padding:6px}
 label.check input{display:inline;width:auto;margin-right:6px}
-@media(max-width:700px){body{flex-direction:column}main{order:-1;height:45dvh;flex:none}aside{width:100%;flex:1;min-height:0;border:0}}
+#legend i{font-style:normal}
+#priceToggle{display:none}
+@media(max-width:700px){body{flex-direction:column}main{order:-1;height:55dvh;flex:none}aside{width:100%;flex:1;min-height:0;border:0;overflow:auto}
+header{padding:8px 10px}h1{font-size:16px;margin-bottom:6px}#list{flex:none;overflow:visible}
+#legend{top:6px;left:6px;right:6px;max-width:none;flex-wrap:nowrap;justify-content:space-between;gap:3px;padding:4px}
+#legend button{white-space:nowrap;padding:5px 7px;font-size:11.5px}
+#legend span,#legend span.cheap{margin:0 3px 0 0;width:8px;height:8px}#legend span.value{width:11px;height:11px}
+#legend .long{display:none}#priceToggle{display:block}
+#range{display:none}
+#legend.price-open{flex-wrap:wrap}
+#legend.price-open #range{display:flex;width:100%;border:0;padding:2px 4px}
+#range input[type=range]{flex:1;min-width:0;width:auto}#range input[type=number]{width:62px}}

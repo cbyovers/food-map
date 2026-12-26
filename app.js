@@ -253,6 +253,7 @@ function makeState() {
   if (quickCap) { q.price = quickCap; q.below = true; }
   return {
     q,
+    high: +$("#price").value >= +$("#price").max ? Infinity : +$("#price").value,
     food: $("#food").value,
     sido: $("#sido").value,
     gun: $("#gun").value,
@@ -265,6 +266,9 @@ function match(p, st = currentState || makeState()) {
   if (st.sido && p.sido !== st.sido) return false;
   if (st.gun && p.gun !== st.gun) return false;
   if (!search(p, st.q)) return false;
+  // 막대로 정한 최대 금액. 끝까지 밀면 제한 없음
+  const cost = p.hit ?? p.sortPrice ?? p.price;
+  if (st.high < Infinity && (cost == null || cost > st.high)) return false;
   if (!pickOk(p)) return false;
   if (filter === "전체" || filter === "숨김") return true;
   if (filter === "만원 이하") return isCheap(p);
@@ -535,12 +539,30 @@ $("#sort").addEventListener("change", () => {
   if ($("#sort").value === "views") { $("#list").scrollTop = 0; }
   render();
 });
+// 막대 옆에 지금 가리키는 금액을 보여 준다. 입력을 잠깐 멈추면 목록 갱신
+function priceLabel() {
+  const v = +$("#price").value;
+  $("#priceText").textContent = v >= +$("#price").max ? "제한 없음" : `~ ${v.toLocaleString()}원`;
+  const open = $("#legend").classList.contains("price-open");
+  $("#priceToggle").textContent = `${v >= +$("#price").max ? "금액" : "~" + v.toLocaleString()} ${open ? "▴" : "▾"}`;
+}
+let priceTimer;
+$("#price").addEventListener("input", () => {
+  priceLabel();
+  clearTimeout(priceTimer);
+  priceTimer = setTimeout(render, 250);
+});
+// 휴대폰에서는 금액 막대를 접어 두고 누를 때만 편다
+$("#priceToggle").addEventListener("click", () => {
+  $("#priceToggle").setAttribute("aria-expanded", $("#legend").classList.toggle("price-open"));
+  priceLabel();
+});
 $("#legend").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b?.dataset.pick) return;
   pick = b.dataset.pick;
   // 전체: 필터·검색까지 모두 해제
-  if (pick === "all") { quickMenu = ""; quickCap = 0; filter = "전체"; $("#q").value = ""; $("#sido").value = ""; $("#gun").value = ""; $("#food").value = ""; }
+  if (pick === "all") { quickMenu = ""; quickCap = 0; filter = "전체"; $("#q").value = ""; $("#sido").value = ""; $("#gun").value = ""; $("#food").value = ""; $("#price").value = $("#price").max; priceLabel(); }
   document.querySelectorAll("#legend button[data-pick]").forEach((x) => x.classList.toggle("on", x === b));
   render();
 });

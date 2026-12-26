@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>갓푸드 가성비 지도</title>
-<link rel="stylesheet" href="style.css?v=137617d5">
+<link rel="stylesheet" href="style.css?v=59f7d060">
 </head>
 <body>
 <aside>
@@ -12,10 +12,12 @@
     <h1>갓푸드 가성비 지도</h1>
     <input id="q" type="search" placeholder="예: 짜장면 4000원, 부산 국밥 8000원 이하">
     <p id="warn">⚠️ 카드·현금 가격이 다를 수 있어요</p>
+    <div id="menus" class="quick" aria-label="메뉴"></div>
+    <div id="caps" class="quick" aria-label="가격"></div>
+    <div class="region"><select id="sido" aria-label="시·도"></select><select id="gun" aria-label="시·군·구"></select></div>
     <div class="region"><select id="food" aria-label="음식 종류"></select></div>
     <details id="more"><summary>필터</summary>
     <div id="chips"></div>
-    <div class="region"><select id="sido" aria-label="시·도"></select><select id="gun" aria-label="시·군·구"></select></div>
     </details>
     <div class="bar"><span id="count"></span><select id="sort" aria-label="정렬"><option value="">기본순</option><option value="cheap">싼 순</option><option value="views">갓푸드 인기순</option></select><button id="add" hidden>+ 업소 추가</button></div>
   </header>
@@ -43,6 +45,6 @@
 </dialog>
 <dialog id="player"><div id="screen"></div><div class="bar"><a id="yt" target="_blank" rel="noopener">유튜브에서 보기</a><button type="button">닫기</button></div></dialog>
 <script src="config.js?v=f3fd10f4"></script>
-<script src="app.js?v=7cb67b9a"></script>
+<script src="app.js?v=61aeb893"></script>
 </body>
 </html>

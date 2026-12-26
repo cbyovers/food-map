@@ -66,6 +66,9 @@ label{display:block;font-size:13px;margin-bottom:8px}
 label input,label textarea{display:block;width:100%;padding:6px}
 label.check input{display:inline;width:auto;margin-right:6px}
 #legend i{font-style:normal}
+.quick{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.quick button{flex:none;border:1px solid #ccc;background:#fff;border-radius:99px;padding:4px 10px;font-size:13px;cursor:pointer}
+.quick button.on{background:#222;border-color:#222;color:#fff}
 #priceToggle{display:none}
 @media(max-width:700px){body{flex-direction:column}main{order:-1;height:55dvh;flex:none}aside{width:100%;flex:1;min-height:0;border:0;overflow:auto}
 header{padding:8px 10px}h1{font-size:16px;margin-bottom:6px}#list{flex:none;overflow:visible}
@@ -73,6 +76,8 @@ header{padding:8px 10px}h1{font-size:16px;margin-bottom:6px}#list{flex:none;over
 #legend button{white-space:nowrap;padding:5px 7px;font-size:11.5px}
 #legend span,#legend span.cheap{margin:0 3px 0 0;width:8px;height:8px}#legend span.value{width:11px;height:11px}
 #legend .long{display:none}#priceToggle{display:block}
+.quick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px 0}
+header h1{margin-bottom:4px}#warn{margin-top:6px;padding:3px 8px}
 #range{display:none}
 #legend.price-open{flex-wrap:wrap}
 #legend.price-open #range{display:flex;width:100%;border:0;padding:2px 4px}

@@ -47,6 +47,10 @@ const FOOD_ICONS = {
 };
 const foodIcon = (p) => FOOD_ICONS[p.foods?.[0]] || "🍴";
 let data, map, filter = "전체", editing = null;
+// 검색창 아래 버튼: 메뉴 하나 + 얼마 이하
+const QUICK_MENUS = ["짜장면", "짬뽕", "탕수육", "김치찌개", "된장찌개", "국밥", "칼국수", "비빔밥", "김밥", "돈까스", "냉면", "삼겹살", "아메리카노", "뷔페"];
+const QUICK_CAPS = [3000, 4000, 5000, 6000, 10000];
+let quickMenu = "", quickCap = 0;
 let cachedChips = [], cachedSidoOptions = "", currentState = null;
 // 수천 곳이라 목록은 앞쪽만, 지도는 보이는 범위만 그린다
 const LIST_MAX = 200, PIN_MAX = 300;
@@ -228,7 +232,8 @@ function search(p, f) {
   const found = (w) => p.text.includes(same(w)) || (/(시|도)$/.test(w) && w.slice(0, -1) === p.sido);
   if (!f.words.every(found)) return false;
   // 메뉴 낱말이 있으면 그 메뉴의 가격, 지역·가게명만 있으면 아무 메뉴
-  const named = p.items.filter((i) => f.words.some((w) => same(i.name).includes(same(w))));
+  // 메뉴 버튼을 눌렀으면 그 메뉴의 가격만 본다
+  const named = p.items.filter((i) => (f.menu ? [f.menu] : f.words).some((w) => same(i.name).includes(same(w))));
   // 싼 순 정렬에 쓰는 가격: 찾은 메뉴의 가장 싼 값, 메뉴를 안 찾았으면 대표 가격
   const prices = named.map((i) => i.price).filter((v) => v != null);
   p.sortPrice = prices.length ? Math.min(...prices) : p.price;
@@ -236,15 +241,18 @@ function search(p, f) {
     if (prices.length) p.hit = p.sortPrice; // 핀에도 그 메뉴 가격을 보여준다
     return true;
   }
-  const hit = (named.length ? named : p.items).find((i) => priceOk(i.price, f));
+  const hit = (named.length || f.menu ? named : p.items).find((i) => priceOk(i.price, f));
   if (hit) p.hit = hit.price;
-  else if (!p.items.length && priceOk(p.price, f)) p.hit = p.price;
+  else if (!f.menu && !p.items.length && priceOk(p.price, f)) p.hit = p.price;
   return p.hit != null;
 }
 
 function makeState() {
+  const q = parseQuery($("#q").value);
+  if (quickMenu) { q.words.push(quickMenu); q.menu = quickMenu; }
+  if (quickCap) { q.price = quickCap; q.below = true; }
   return {
-    q: parseQuery($("#q").value),
+    q,
     food: $("#food").value,
     low: +$("#min").value || 0,
     high: +$("#max").value || Infinity,
@@ -342,6 +350,8 @@ function regions() {
 }
 
 function render() {
+  $("#menus").innerHTML = QUICK_MENUS.map((n) => `<button data-v="${n}" class="${n === quickMenu ? "on" : ""}">${n}</button>`).join("");
+  $("#caps").innerHTML = QUICK_CAPS.map((n) => `<button data-v="${n}" class="${n === quickCap ? "on" : ""}">${n.toLocaleString()}원↓</button>`).join("");
   $("#chips").innerHTML = cachedChips.map((c) => `<button class="${c === filter ? "on" : ""}">${esc(c)}</button>`).join("");
   if (filter === "정보 없는 촬영") {
     $("#count").textContent = `${data.missing.length}개 폴더`;
@@ -478,6 +488,18 @@ $("#list").addEventListener("click", (e) => {
   const li = e.target.closest("li[data-id]");
   if (li) select(li.dataset.id);
 });
+// 다시 누르면 해제. 옆으로 밀어 둔 위치는 그대로 둔다
+for (const id of ["#menus", "#caps"])
+  $(id).addEventListener("click", (e) => {
+    const v = e.target.dataset.v;
+    if (!v) return;
+    if (id === "#menus") quickMenu = quickMenu === v ? "" : v;
+    else quickCap = quickCap === +v ? 0 : +v;
+    const left = $(id).scrollLeft;
+    $("#list").scrollTop = 0;
+    render();
+    $(id).scrollLeft = left;
+  });
 $("#chips").addEventListener("click", (e) => {
   if (e.target.tagName !== "BUTTON") return;
   filter = filter === e.target.textContent ? "전체" : e.target.textContent; // 다시 누르면 해제
@@ -543,7 +565,7 @@ $("#legend").addEventListener("click", (e) => {
   if (!b?.dataset.pick) return;
   pick = b.dataset.pick;
   // 전체: 필터·검색까지 모두 해제
-  if (pick === "all") { filter = "전체"; $("#q").value = ""; $("#sido").value = ""; $("#gun").value = ""; $("#food").value = ""; $("#price").value = $("#price").max; $("#min").value = ""; $("#max").value = ""; }
+  if (pick === "all") { quickMenu = ""; quickCap = 0; filter = "전체"; $("#q").value = ""; $("#sido").value = ""; $("#gun").value = ""; $("#food").value = ""; $("#price").value = $("#price").max; $("#min").value = ""; $("#max").value = ""; }
   document.querySelectorAll("#legend button[data-pick]").forEach((x) => x.classList.toggle("on", x === b));
   render();
 });

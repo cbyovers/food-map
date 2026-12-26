@@ -35,9 +35,6 @@ main{flex:1;position:relative}
 #legend span.cheap{background:#2b8a3e;margin-left:0}
 #legend{display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 20px)}
 #legend button{border:1px solid #ccc;background:#fff;border-radius:99px;padding:4px 10px;font-size:12px;cursor:pointer}
-#range{display:flex;align-items:center;gap:6px;margin:0;border:1px solid #ccc;border-radius:99px;padding:2px 10px;font-size:12px}
-#range input{display:inline-block;width:150px;padding:0;accent-color:#d9480f}
-#range input[type=number]{display:inline-block;width:72px;padding:2px 4px;border:1px solid #ccc;border-radius:6px}
 #legend button.on{background:#222;border-color:#222;color:#fff}
 .region select{min-width:0;flex:1}
 #none{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);z-index:1000;white-space:nowrap;padding:9px 16px;border:0;border-radius:20px;background:#222;color:#fff;font-size:13px;cursor:pointer;box-shadow:0 2px 8px #0005}
@@ -69,16 +66,11 @@ label.check input{display:inline;width:auto;margin-right:6px}
 .quick{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
 .quick button{flex:none;border:1px solid #ccc;background:#fff;border-radius:99px;padding:4px 10px;font-size:13px;cursor:pointer}
 .quick button.on{background:#222;border-color:#222;color:#fff}
-#priceToggle{display:none}
 @media(max-width:700px){body{flex-direction:column}main{order:-1;height:55dvh;flex:none}aside{width:100%;flex:1;min-height:0;border:0;overflow:auto}
 header{padding:8px 10px}h1{font-size:16px;margin-bottom:6px}#list{flex:none;overflow:visible}
 #legend{top:6px;left:6px;right:6px;max-width:none;flex-wrap:nowrap;justify-content:space-between;gap:3px;padding:4px}
 #legend button{white-space:nowrap;padding:5px 7px;font-size:11.5px}
 #legend span,#legend span.cheap{margin:0 3px 0 0;width:8px;height:8px}#legend span.value{width:11px;height:11px}
-#legend .long{display:none}#priceToggle{display:block}
+#legend .long{display:none}
 .quick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px 0}
 header h1{margin-bottom:4px}#warn{margin-top:6px;padding:3px 8px}
-#range{display:none}
-#legend.price-open{flex-wrap:wrap}
-#legend.price-open #range{display:flex;width:100%;border:0;padding:2px 4px}
-#range input[type=range]{flex:1;min-width:0;width:auto}#range input[type=number]{width:62px}}

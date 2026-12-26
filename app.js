@@ -254,8 +254,6 @@ function makeState() {
   return {
     q,
     food: $("#food").value,
-    low: +$("#min").value || 0,
-    high: +$("#max").value || Infinity,
     sido: $("#sido").value,
     gun: $("#gun").value,
   };
@@ -267,9 +265,6 @@ function match(p, st = currentState || makeState()) {
   if (st.sido && p.sido !== st.sido) return false;
   if (st.gun && p.gun !== st.gun) return false;
   if (!search(p, st.q)) return false;
-  // 금액 범위: 비워 두면 제한 없음
-  const cost = p.hit ?? p.sortPrice ?? p.price;
-  if ((st.low || st.high < Infinity) && (cost == null || cost < st.low || cost > st.high)) return false;
   if (!pickOk(p)) return false;
   if (filter === "전체" || filter === "숨김") return true;
   if (filter === "만원 이하") return isCheap(p);
@@ -536,36 +531,16 @@ $("#food").innerHTML = `<option value="">음식 종류 전체</option>` + FOODS.
 $("#editor [name=food]").innerHTML = `<option value="">자동</option>` + FOODS.map((n) => `<option value="${n}">${FOOD_ICONS[n] || ""} ${n}</option>`).join("");
 $("#food").addEventListener("change", render);
 // 막대는 '까지' 칸과 맞물린다. 끝까지 밀면 제한 없음. 입력을 잠깐 멈추면 갱신
-let priceTimer;
-const later = () => {
-  clearTimeout(priceTimer);
-  priceTimer = setTimeout(render, 250);
-};
-$("#price").addEventListener("input", () => {
-  $("#max").value = +$("#price").value >= +$("#price").max ? "" : $("#price").value;
-  later();
-});
-$("#max").addEventListener("input", () => {
-  $("#price").value = $("#max").value || $("#price").max;
-  later();
-});
-$("#min").addEventListener("input", later);
 $("#sort").addEventListener("change", () => {
   if ($("#sort").value === "views") { $("#list").scrollTop = 0; }
   render();
-});
-// 휴대폰에서는 금액 막대를 접어 두고 누를 때만 편다
-$("#priceToggle").addEventListener("click", () => {
-  const open = $("#legend").classList.toggle("price-open");
-  $("#priceToggle").setAttribute("aria-expanded", open);
-  $("#priceToggle").textContent = open ? "금액 ▴" : "금액 ▾";
 });
 $("#legend").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b?.dataset.pick) return;
   pick = b.dataset.pick;
   // 전체: 필터·검색까지 모두 해제
-  if (pick === "all") { quickMenu = ""; quickCap = 0; filter = "전체"; $("#q").value = ""; $("#sido").value = ""; $("#gun").value = ""; $("#food").value = ""; $("#price").value = $("#price").max; $("#min").value = ""; $("#max").value = ""; }
+  if (pick === "all") { quickMenu = ""; quickCap = 0; filter = "전체"; $("#q").value = ""; $("#sido").value = ""; $("#gun").value = ""; $("#food").value = ""; }
   document.querySelectorAll("#legend button[data-pick]").forEach((x) => x.classList.toggle("on", x === b));
   render();
 });

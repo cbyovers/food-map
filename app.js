@@ -102,7 +102,7 @@ async function makeMap() {
   if (CONFIG.naverClientId) {
     await load("https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=" + encodeURIComponent(CONFIG.naverClientId));
     const m = new naver.maps.Map("map", { center: new naver.maps.LatLng(start.lat, start.lng), zoom: start.zoom });
-    const info = new naver.maps.InfoWindow({ content: "" });
+    const info = new naver.maps.InfoWindow({ content: "", pixelOffset: new naver.maps.Point(0, -14) });
     let marks = [];
     let all = [];
     const paint = () => {
@@ -111,7 +111,7 @@ async function makeMap() {
         const inView = all.filter((p) => view.hasLatLng(new naver.maps.LatLng(p.lat, p.lng)));
         marks = group(inView, m.getZoom()).map((g) => {
           const at = g.p ?? g;
-          const k = new naver.maps.Marker({ map: m, position: new naver.maps.LatLng(at.lat, at.lng), title: g.p ? tip(g.p) : "", icon: { content: g.p ? pinHtml(g.p) : clusterHtml(g), anchor: new naver.maps.Point(0, 0) } });
+          const k = new naver.maps.Marker({ map: m, position: new naver.maps.LatLng(at.lat, at.lng), title: g.p ? tip(g.p) : "", icon: { content: `<div class="pin-at">${g.p ? pinHtml(g.p) : clusterHtml(g)}</div>`, size: new naver.maps.Size(0, 0), anchor: new naver.maps.Point(0, 0) } });
           k.id = g.p?.id;
           naver.maps.Event.addListener(k, "click", () => g.p ? select(g.p.id, false) : m.morph(k.getPosition(), m.getZoom() + 2));
           return k;

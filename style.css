@@ -48,11 +48,14 @@ label select{display:block;width:100%;padding:6px}
 .pin.cheap{background:#2b8a3e}
 .pin.value{border:3px solid #e8590c;box-shadow:0 0 0 1px #fff,0 1px 4px #0005}
 .pin.dot.value{width:18px;height:18px}
+/* 핀의 빈 자리가 옆 핀의 클릭을 가리지 않게 기준 상자는 크기 0 */
+.pin-at{position:relative;width:0;height:0}
+.pin-at .pin{position:absolute;left:0;top:0}
 .pin.group{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 8px;background:#333d;font-size:13px}
 .pin.group.value{box-shadow:0 0 0 1px #fff,0 1px 4px #0005}
 .pin.me{background:#e03131;width:16px;height:16px;padding:0;box-shadow:0 0 0 7px #e0313133}
 .leaflet-div-icon{background:none;border:0}
-.pop{max-width:260px;font-size:13px;line-height:1.5;color:#222}
+.pop{width:250px;max-width:70vw;font-size:13px;line-height:1.5;color:#222}
 .pop .title{font-size:15px}
 .pop .links{margin-top:6px;flex-wrap:wrap}
 dialog{border:1px solid #ccc;border-radius:10px;width:min(420px,92vw)}

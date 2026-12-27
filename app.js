@@ -225,15 +225,17 @@ const priceOk = (v, f) => v != null && (f.below ? v <= f.price : v === f.price);
 // 검색에 맞으면 true. 가격을 넣었으면 맞은 메뉴의 가격을 p.hit 에 담는다
 // 사람마다 다르게 쓰는 말 맞추기
 const same = (s) => s.toLowerCase().replace(/자장/g, "짜장").replace(/돈가스/g, "돈까스").replace(/자장면|짜장면/g, "짜장").replace(/(특별자치시|특별자치도|특별시|광역시)/g, "");
+// "칼국수"를 찾을 때 "칼국수라면"은 라면이므로 빼고 본다
+const noCup = (s, w) => (w.includes("칼국수") && !w.includes("라면") ? s.replace(/칼국수\s*라면/g, "") : s);
 function search(p, f) {
   p.hit = null;
   p.text ??= same([p.name, p.address, p.sido, p.gun, ...p.menus, ...p.tags, ...p.items.map((i) => i.name)].join(" "));
   // "서울시", "경기도", "부산" 처럼 시·도를 부르는 말은 지역으로 본다
-  const found = (w) => p.text.includes(same(w)) || (/(시|도)$/.test(w) && w.slice(0, -1) === p.sido);
+  const found = (w) => noCup(p.text, w).includes(same(w)) || (/(시|도)$/.test(w) && w.slice(0, -1) === p.sido);
   if (!f.words.every(found)) return false;
   // 메뉴 낱말이 있으면 그 메뉴의 가격, 지역·가게명만 있으면 아무 메뉴
   // 메뉴 버튼을 눌렀으면 그 메뉴의 가격만 본다
-  const named = p.items.filter((i) => (f.menu ? [f.menu] : f.words).some((w) => same(i.name).includes(same(w))));
+  const named = p.items.filter((i) => (f.menu ? [f.menu] : f.words).some((w) => noCup(same(i.name), w).includes(same(w))));
   // 싼 순 정렬에 쓰는 가격: 찾은 메뉴의 가장 싼 값, 메뉴를 안 찾았으면 대표 가격
   const prices = named.map((i) => i.price).filter((v) => v != null);
   p.sortPrice = prices.length ? Math.min(...prices) : p.price;

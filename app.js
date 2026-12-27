@@ -65,7 +65,7 @@ function group(list, zoom) {
   }
   return [...cells.values()].map((c) => c.length === 1 ? { p: c[0] } : {
     n: c.length,
-    visited: c.some(isPick),
+    visited: c.filter(isPick).length,
     lat: c.reduce((s, p) => s + p.lat, 0) / c.length,
     lng: c.reduce((s, p) => s + p.lng, 0) / c.length,
   });
@@ -87,7 +87,8 @@ const stackPop = (list) => `<div class="pop"><b class="title">여기 ${list.leng
   const v = p.hit ?? p.price;
   return `<button class="pick" data-open="${esc(p.id)}">${foodIcon(p)} ${esc(p.name)}<b>${v == null ? "" : ` ${v.toLocaleString()}원`}</b></button>`;
 }).join("")}</div>`;
-const clusterHtml = (g) => `<div class="pin group ${g.visited ? "value" : ""}">${g.n.toLocaleString()}</div>`;
+// 묶음 전체를 다녀온 것처럼 보이지 않게, 다녀온 곳은 그 수만 주황 숫자로 붙인다
+const clusterHtml = (g) => `<div class="pin group" title="${g.n}곳${g.visited ? ` 중 갓푸드가 다녀온 곳 ${g.visited}곳` : ""}">${g.n.toLocaleString()}${g.visited ? `<span class="went">${g.visited}</span>` : ""}</div>`;
 // 가격이 있으면 분야 아이콘 + 가격표, 없으면 점
 const pinHtml = (p) => {
   const v = p.hit ?? p.price;

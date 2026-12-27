@@ -53,7 +53,9 @@ const farText = (m) => m < 1000 ? `${Math.round(m / 10) * 10}m` : `${(m / 1000).
 // 검색창 아래 버튼: 메뉴 하나 + 얼마 이하
 const QUICK_MENUS = ["짜장면", "짬뽕", "탕수육", "김치찌개", "된장찌개", "국밥", "칼국수", "비빔밥", "김밥", "돈까스", "냉면", "삼겹살", "아메리카노", "뷔페"];
 const QUICK_CAPS = [3000, 4000, 5000, 6000, 10000];
-let quickMenu = "", quickCap = 0;
+let quickMenu = "";
+// 가격 버튼과 위쪽 금액 막대는 같은 값을 쓴다 (0 = 제한 없음)
+const capValue = () => (+$("#price").value >= +$("#price").max ? 0 : +$("#price").value);
 let cachedChips = [], cachedSidoOptions = "", currentState = null;
 // 수천 곳이라 목록은 앞쪽만, 지도는 보이는 범위만 그린다
 const LIST_MAX = 200, PIN_MAX = 300;
@@ -285,7 +287,7 @@ function search(p, f) {
 function makeState() {
   const q = parseQuery($("#q").value);
   if (quickMenu) { q.words.push(quickMenu); q.menu = quickMenu; }
-  if (quickCap) { q.price = quickCap; q.below = true; }
+  if (capValue() && quickMenu) { q.price = capValue(); q.below = true; }
   return {
     q,
     high: +$("#price").value >= +$("#price").max ? Infinity : +$("#price").value,
@@ -391,7 +393,7 @@ function regions() {
 
 function render() {
   $("#menus").innerHTML = QUICK_MENUS.map((n) => `<button data-v="${n}" class="${n === quickMenu ? "on" : ""}">${n}</button>`).join("");
-  $("#caps").innerHTML = QUICK_CAPS.map((n) => `<button data-v="${n}" class="${n === quickCap ? "on" : ""}">${n.toLocaleString()}원↓</button>`).join("");
+  $("#caps").innerHTML = QUICK_CAPS.map((n) => `<button data-v="${n}" class="${n === capValue() ? "on" : ""}">${n.toLocaleString()}원↓</button>`).join("");
   $("#chips").innerHTML = cachedChips.map((c) => `<button class="${c === filter ? "on" : ""}">${esc(c)}</button>`).join("");
   if (filter === "정보 없는 촬영") {
     $("#count").textContent = `${data.missing.length}개 폴더`;
@@ -537,7 +539,10 @@ for (const id of ["#menus", "#caps"])
     const v = e.target.dataset.v;
     if (!v) return;
     if (id === "#menus") quickMenu = quickMenu === v ? "" : v;
-    else quickCap = quickCap === +v ? 0 : +v;
+    else {
+      $("#price").value = capValue() === +v ? $("#price").max : v;
+      priceLabel();
+    }
     const left = $(id).scrollLeft;
     $("#list").scrollTop = 0;
     render();
@@ -623,7 +628,7 @@ $("#legend").addEventListener("click", (e) => {
   if (!b?.dataset.pick) return;
   pick = b.dataset.pick;
   // 전체: 필터·검색까지 모두 해제
-  if (pick === "all") { quickMenu = ""; quickCap = 0; filter = "전체"; $("#q").value = ""; $("#sido").value = ""; $("#gun").value = ""; $("#food").value = ""; $("#price").value = $("#price").max; priceLabel(); }
+  if (pick === "all") { quickMenu = ""; filter = "전체"; $("#q").value = ""; $("#sido").value = ""; $("#gun").value = ""; $("#food").value = ""; $("#price").value = $("#price").max; priceLabel(); }
   document.querySelectorAll("#legend button[data-pick]").forEach((x) => x.classList.toggle("on", x === b));
   render();
 });

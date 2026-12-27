@@ -404,6 +404,7 @@ function render() {
   currentState = makeState();
   const list = data.places.filter((p) => match(p, currentState));
   const order = $("#sort").value;
+  if (order === "") list.sort((a, b) => (b.videoDate || "").localeCompare(a.videoDate || ""));
   if (order === "cheap") list.sort((a, b) => (a.hit ?? a.sortPrice ?? 1e9) - (b.hit ?? b.sortPrice ?? 1e9));
   if (order === "views") list.sort((a, b) => (b.views ?? -1) - (a.views ?? -1));
   if (order === "near" && myPos) list.sort((a, b) => meters(a) - meters(b));
@@ -585,22 +586,28 @@ $("#editor [name=food]").innerHTML = `<option value="">자동</option>` + FOODS.
 $("#food").addEventListener("change", render);
 // 막대는 '까지' 칸과 맞물린다. 끝까지 밀면 제한 없음. 입력을 잠깐 멈추면 갱신
 // 내 위치를 한 번 조회해서 가까운 순으로 보여 준다
-function locate() {
-  const back = () => { $("#sort").value = ""; render(); };
-  if (!map || !navigator.geolocation) { alert("위치를 사용할 수 없습니다"); return back(); }
+// quiet: 처음 들어왔을 때. 거절해도 알림 없이 최신 영상순 그대로
+let sortTouched = false;
+function locate(quiet) {
+  quiet = quiet === true;
+  const back = () => { if (!quiet) { $("#sort").value = ""; render(); } };
+  const fail = (text) => { if (!quiet) alert(text); back(); };
+  if (!map || !navigator.geolocation) return fail("위치를 사용할 수 없습니다");
   navigator.geolocation.getCurrentPosition(
     (g) => {
+      if (quiet && sortTouched) return; // 그사이 다른 정렬을 골랐으면 그대로 둔다
       myPos = { lat: g.coords.latitude, lng: g.coords.longitude };
       $("#sort").value = "near";
       $("#list").scrollTop = 0;
       map.me(myPos.lat, myPos.lng);
       render();
     },
-    () => { alert("위치를 가져오지 못했습니다. 브라우저의 위치 권한을 확인해 주세요"); back(); },
+    () => fail("위치를 가져오지 못했습니다. 브라우저의 위치 권한을 확인해 주세요"),
     { timeout: 10000 }
   );
 }
 $("#sort").addEventListener("change", () => {
+  sortTouched = true;
   $("#list").scrollTop = 0;
   if ($("#sort").value === "near") return locate();
   render();
@@ -650,6 +657,7 @@ $("#add").addEventListener("click", () => openEditor(null));
   try {
     map = await makeMap();
     render();
+    locate(true); // 허용하면 내 위치부터, 아니면 최신 영상순
   } catch {
     $("#map").textContent = "지도를 불러오지 못했습니다";
   }

@@ -86,3 +86,20 @@ header{padding:8px 10px}h1{font-size:16px;margin-bottom:6px}#list{flex:none;over
 #legend.price-open #range{display:flex;width:100%;border:0;padding:2px 4px}#range input{flex:1;min-width:0;width:auto}
 .quick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px 0}
 header h1{margin-bottom:4px}#warn{margin-top:6px;padding:3px 8px}
+}
+
+/* 휴대폰 가로: 높이가 낮으니 왼쪽 전체가 함께 밀리고, 위쪽 버튼은 작게 */
+@media(max-height:600px) and (orientation:landscape){
+body{flex-direction:row}
+main{order:0;height:100dvh;flex:1;min-width:0}
+aside{width:40%;max-width:330px;flex:none;min-height:0;height:100dvh;overflow:auto;border-right:1px solid #ddd}
+header{padding:8px 10px}h1{font-size:15px;margin-bottom:6px}
+#list{flex:none;overflow:visible}
+.quick{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px 0}
+#legend{top:6px;left:6px;right:6px;max-width:none;gap:3px;padding:4px}
+#legend button{white-space:nowrap;padding:4px 7px;font-size:11.5px}
+#legend span,#legend span.cheap{margin:0 3px 0 0;width:8px;height:8px}#legend span.value{width:11px;height:11px}
+#legend .long{display:none}#priceToggle{display:block}
+#range{display:none}
+#legend.price-open #range{display:flex;width:100%;border:0;padding:2px 4px}#range input{flex:1;min-width:0;width:auto}
+}

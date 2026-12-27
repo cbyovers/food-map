@@ -47,6 +47,9 @@ const FOOD_ICONS = {
 };
 const foodIcon = (p) => FOOD_ICONS[p.foods?.[0]] || "🍴";
 let data, map, filter = "전체", editing = null;
+let myPos = null; // 내 위치 (이 화면에서만 쓰고 저장하거나 보내지 않는다)
+const meters = (p) => p.lat == null || !myPos ? Infinity : Math.hypot((p.lat - myPos.lat) * 111000, (p.lng - myPos.lng) * 111000 * Math.cos((myPos.lat * Math.PI) / 180));
+const farText = (m) => m < 1000 ? `${Math.round(m / 10) * 10}m` : `${(m / 1000).toFixed(1)}km`;
 // 검색창 아래 버튼: 메뉴 하나 + 얼마 이하
 const QUICK_MENUS = ["짜장면", "짬뽕", "탕수육", "김치찌개", "된장찌개", "국밥", "칼국수", "비빔밥", "김밥", "돈까스", "냉면", "삼겹살", "아메리카노", "뷔페"];
 const QUICK_CAPS = [3000, 4000, 5000, 6000, 10000];
@@ -343,6 +346,7 @@ function card(p) {
   ].join("");
   return `<li data-id="${esc(p.id)}"><b>${esc(p.name)}</b>${(p.hit ?? p.price) != null ? ` <span class="sub">${(p.hit ?? p.price).toLocaleString()}원</span>` : ""}
     <div class="sub">${esc(p.address)}</div>
+    ${myPos && p.lat != null ? `<div class="sub">📍 내 위치에서 ${farText(meters(p))}</div>` : ""}
     ${p.menus.length ? `<div class="sub">${esc(p.menus.join(" / "))}</div>` : ""}
     ${p.closed ? `<div class="sub">⛔ 폐업 ${esc(p.closed)}</div>` : ""}
     ${data.closure?.suspect?.[p.id] ? `<div class="sub">❓ ${esc(data.closure.suspect[p.id])}</div>` : ""}
@@ -400,6 +404,7 @@ function render() {
   const order = $("#sort").value;
   if (order === "cheap") list.sort((a, b) => (a.hit ?? a.sortPrice ?? 1e9) - (b.hit ?? b.sortPrice ?? 1e9));
   if (order === "views") list.sort((a, b) => (b.views ?? -1) - (a.views ?? -1));
+  if (order === "near" && myPos) list.sort((a, b) => meters(a) - meters(b));
   $("#count").textContent = `${list.length.toLocaleString()}곳` + (list.length > LIST_MAX ? ` (목록은 ${LIST_MAX}곳, 지역·검색으로 좁혀 보세요)` : "");
   $("#list").innerHTML = list.slice(0, LIST_MAX).map(card).join("");
   map?.draw(list.filter((p) => p.lat != null));
@@ -574,8 +579,25 @@ $("#food").innerHTML = `<option value="">음식 종류 전체</option>` + FOODS.
 $("#editor [name=food]").innerHTML = `<option value="">자동</option>` + FOODS.map((n) => `<option value="${n}">${FOOD_ICONS[n] || ""} ${n}</option>`).join("");
 $("#food").addEventListener("change", render);
 // 막대는 '까지' 칸과 맞물린다. 끝까지 밀면 제한 없음. 입력을 잠깐 멈추면 갱신
+// 내 위치를 한 번 조회해서 가까운 순으로 보여 준다
+function locate() {
+  const back = () => { $("#sort").value = ""; render(); };
+  if (!map || !navigator.geolocation) { alert("위치를 사용할 수 없습니다"); return back(); }
+  navigator.geolocation.getCurrentPosition(
+    (g) => {
+      myPos = { lat: g.coords.latitude, lng: g.coords.longitude };
+      $("#sort").value = "near";
+      $("#list").scrollTop = 0;
+      map.me(myPos.lat, myPos.lng);
+      render();
+    },
+    () => { alert("위치를 가져오지 못했습니다. 브라우저의 위치 권한을 확인해 주세요"); back(); },
+    { timeout: 10000 }
+  );
+}
 $("#sort").addEventListener("change", () => {
-  if ($("#sort").value === "views") { $("#list").scrollTop = 0; }
+  $("#list").scrollTop = 0;
+  if ($("#sort").value === "near") return locate();
   render();
 });
 // 막대 옆에 지금 가리키는 금액을 보여 준다. 입력을 잠깐 멈추면 목록 갱신
@@ -614,14 +636,7 @@ for (const id of ["#sido", "#gun"])
     render();
     map?.fit(results());
   });
-$("#here").addEventListener("click", () => {
-  if (!map || !navigator.geolocation) return alert("위치를 사용할 수 없습니다");
-  navigator.geolocation.getCurrentPosition(
-    (g) => map.me(g.coords.latitude, g.coords.longitude),
-    () => alert("위치를 가져오지 못했습니다. 브라우저의 위치 권한을 확인해 주세요"),
-    { timeout: 10000 }
-  );
-});
+$("#here").addEventListener("click", locate);
 $("#add").addEventListener("click", () => openEditor(null));
 
 (async () => {

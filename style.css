@@ -57,6 +57,9 @@ label select{display:block;width:100%;padding:6px}
 .leaflet-div-icon{background:none;border:0}
 .pop{width:250px;max-width:70vw;font-size:13px;line-height:1.5;color:#222}
 .pop .title{font-size:15px}
+.pop .pick{display:block;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid #eee;padding:7px 2px;cursor:pointer;font-size:13px}
+.pop .pick:hover{background:#fff4ec}
+.pin .more{position:absolute;top:-9px;right:-10px;background:#222;color:#fff;border:1px solid #fff;border-radius:99px;padding:0 5px;font-size:11px;line-height:15px}
 .pop .links{margin-top:6px;flex-wrap:wrap}
 dialog{border:1px solid #ccc;border-radius:10px;width:min(420px,92vw)}
 dialog h2{font-size:17px;margin:0 0 8px}

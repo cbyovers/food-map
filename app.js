@@ -56,7 +56,7 @@ let cachedChips = [], cachedSidoOptions = "", currentState = null;
 const LIST_MAX = 200, PIN_MAX = 300;
 // 멀리서 볼 때는 화면에서 가까운 가게(약 80px 칸)를 개수 동그라미 하나로 묶는다. 15단계부터는 낱개
 function group(list, zoom) {
-  if (zoom >= 15) return list.slice(0, PIN_MAX).map((p) => ({ p }));
+  if (zoom >= 15) return stacks(list.slice(0, PIN_MAX), zoom);
   const w = (360 / (256 * 2 ** zoom)) * 80, h = w * 0.8;
   const cells = new Map();
   for (const p of list) {
@@ -70,6 +70,23 @@ function group(list, zoom) {
     lng: c.reduce((s, p) => s + p.lng, 0) / c.length,
   });
 }
+// 가까이 볼 때: 가격표가 화면에서 겹치는 가게는 한 묶음으로 만들어, 누르면 목록에서 고른다
+function stacks(list, zoom) {
+  const scale = (256 * 2 ** zoom) / 360;
+  const out = [];
+  for (const p of list) {
+    const x = p.lng * scale, y = (p.lat * scale) / Math.cos((p.lat * Math.PI) / 180);
+    const near = out.find((s) => Math.abs(s.x - x) < 66 && Math.abs(s.y - y) < 26);
+    if (near) near.stack.push(p);
+    else out.push({ x, y, lat: p.lat, lng: p.lng, stack: [p] });
+  }
+  return out.map((s) => (s.stack.length === 1 ? { p: s.stack[0] } : s));
+}
+const stackHtml = (g) => pinHtml(g.stack[0]).replace(/<\/div>$/, `<span class="more">+${g.stack.length - 1}</span></div>`);
+const stackPop = (list) => `<div class="pop"><b class="title">여기 ${list.length}곳</b>${list.map((p) => {
+  const v = p.hit ?? p.price;
+  return `<button class="pick" data-open="${esc(p.id)}">${foodIcon(p)} ${esc(p.name)}<b>${v == null ? "" : ` ${v.toLocaleString()}원`}</b></button>`;
+}).join("")}</div>`;
 const clusterHtml = (g) => `<div class="pin group ${g.visited ? "value" : ""}">${g.n.toLocaleString()}</div>`;
 // 가격이 있으면 분야 아이콘 + 가격표, 없으면 점
 const pinHtml = (p) => {
@@ -111,9 +128,15 @@ async function makeMap() {
         const inView = all.filter((p) => view.hasLatLng(new naver.maps.LatLng(p.lat, p.lng)));
         marks = group(inView, m.getZoom()).map((g) => {
           const at = g.p ?? g;
-          const k = new naver.maps.Marker({ map: m, position: new naver.maps.LatLng(at.lat, at.lng), title: g.p ? tip(g.p) : "", icon: { content: `<div class="pin-at">${g.p ? pinHtml(g.p) : clusterHtml(g)}</div>`, size: new naver.maps.Size(0, 0), anchor: new naver.maps.Point(0, 0) } });
+          const html = g.p ? pinHtml(g.p) : g.stack ? stackHtml(g) : clusterHtml(g);
+          const k = new naver.maps.Marker({ map: m, position: new naver.maps.LatLng(at.lat, at.lng), title: g.p ? tip(g.p) : "", icon: { content: `<div class="pin-at">${html}</div>`, size: new naver.maps.Size(0, 0), anchor: new naver.maps.Point(0, 0) } });
           k.id = g.p?.id;
-          naver.maps.Event.addListener(k, "click", () => g.p ? select(g.p.id, false) : m.morph(k.getPosition(), m.getZoom() + 2));
+          naver.maps.Event.addListener(k, "click", () => {
+            if (g.p) return select(g.p.id, false);
+            if (!g.stack) return m.morph(k.getPosition(), m.getZoom() + 2);
+            info.setContent(`<div style="padding:8px">${stackPop(g.stack)}</div>`);
+            info.open(m, k);
+          });
           return k;
         });
     };
@@ -161,6 +184,12 @@ async function makeMap() {
       layer.clearLayers(); marks.clear();
       for (const g of group(all.filter((x) => view.contains([x.lat, x.lng])), m.getZoom())) {
         const p = g.p;
+        if (g.stack) {
+          L.marker([g.lat, g.lng], { icon: L.divIcon({ html: stackHtml(g), iconSize: [0, 0] }) })
+            .bindPopup(stackPop(g.stack))
+            .addTo(layer);
+          continue;
+        }
         if (!p) {
           L.marker([g.lat, g.lng], { icon: L.divIcon({ html: clusterHtml(g), iconSize: [0, 0] }) })
             .on("click", () => m.setView([g.lat, g.lng], m.getZoom() + 2))
@@ -473,6 +502,8 @@ $("#editor").addEventListener("close", async () => {
 // 네이버 지도 창은 클릭 전달을 막으므로 먼저(capture) 받는다
 $("#map").addEventListener("click", (e) => {
   if (e.target.dataset?.video) return play(e.target.dataset.video);
+  const open = e.target.closest?.("[data-open]");
+  if (open) { e.stopPropagation(); return select(open.dataset.open, false); }
   const a = e.target.closest?.(".pop a");
   if (!a) return;
   e.preventDefault();

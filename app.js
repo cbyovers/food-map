@@ -74,7 +74,7 @@ const clusterHtml = (g) => `<div class="pin group ${g.visited ? "value" : ""}">$
 // 가격이 있으면 분야 아이콘 + 가격표, 없으면 점
 const pinHtml = (p) => {
   const v = p.hit ?? p.price;
-  return `<div class="pin ${v != null && v <= 10000 ? "cheap" : ""} ${isPick(p) ? "value" : ""} ${v == null ? "dot" : ""}" title="${esc(p.name)}">${v == null ? "" : `${foodIcon(p)} ${v.toLocaleString()}`}</div>`;
+  return `<div class="pin ${v != null && v <= 10000 ? "cheap" : ""} ${isPick(p) ? "value" : ""} ${v == null ? "dot" : ""}" title="${esc(tip(p))}">${v == null ? "" : `${foodIcon(p)} ${v.toLocaleString()}`}</div>`;
 };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -111,7 +111,7 @@ async function makeMap() {
         const inView = all.filter((p) => view.hasLatLng(new naver.maps.LatLng(p.lat, p.lng)));
         marks = group(inView, m.getZoom()).map((g) => {
           const at = g.p ?? g;
-          const k = new naver.maps.Marker({ map: m, position: new naver.maps.LatLng(at.lat, at.lng), title: g.p?.name ?? "", icon: { content: g.p ? pinHtml(g.p) : clusterHtml(g), anchor: new naver.maps.Point(0, 0) } });
+          const k = new naver.maps.Marker({ map: m, position: new naver.maps.LatLng(at.lat, at.lng), title: g.p ? tip(g.p) : "", icon: { content: g.p ? pinHtml(g.p) : clusterHtml(g), anchor: new naver.maps.Point(0, 0) } });
           k.id = g.p?.id;
           naver.maps.Event.addListener(k, "click", () => g.p ? select(g.p.id, false) : m.morph(k.getPosition(), m.getZoom() + 2));
           return k;
@@ -299,6 +299,10 @@ const asOfText = (p) => {
   return ` <i>(${esc(p.asOf)} ${p.fromVideo ? "영상 당시 가격" : "자료"})</i>`;
 };
 
+const hoursHtml = (p) => p.hours ? `<div class="sub">🕒 ${esc(p.hours)} <i>(${esc(p.hoursAt)} 영상 당시)</i></div>` : "";
+// 마우스를 올렸을 때 뜨는 글
+const tip = (p) => p.hours ? `${p.name}\n${p.hours.replace(/ · /g, "\n")}\n(${p.hoursAt} 영상 당시)` : p.name;
+
 function card(p) {
   const tags = [
     isMenuValue(p) ? `<span class="tag value">메뉴 가성비</span>` : "",
@@ -313,6 +317,7 @@ function card(p) {
     ${p.closed ? `<div class="sub">⛔ 폐업 ${esc(p.closed)}</div>` : ""}
     ${data.closure?.suspect?.[p.id] ? `<div class="sub">❓ ${esc(data.closure.suspect[p.id])}</div>` : ""}
     ${p.items.length ? `<div class="sub">${p.items.map((i) => `${esc(i.name)} ${i.price == null ? "" : i.price.toLocaleString() + "원"}`).join(" · ")}${asOfText(p)}</div>` : ""}
+    ${hoursHtml(p)}
     ${p.warn ? `<div class="sub">⚠️ ${esc(p.warn)}</div>` : ""}
     ${p.reason ? `<div class="sub">💡 ${esc(p.reason)}</div>` : ""}
     ${p.station ? `<div class="sub">🚇 ${esc(p.station.name)}역 ${p.station.m}m</div>` : ""}
@@ -377,7 +382,7 @@ function popup(p) {
     ? p.items.map((i) => `<div>${esc(i.name)} <b>${i.price == null ? "" : i.price.toLocaleString() + "원"}</b>${goodItem(i) ? `<span class="tag value">가성비</span>` : ""}</div>`).join("")
     : p.menus.length ? `<div>${esc(p.menus[0])}</div>` : p.price != null ? `<div>${p.price.toLocaleString()}원</div>` : "";
   return `<div class="pop"><b class="title">${esc(p.name)}</b><div class="sub">${esc(p.address)}</div>
-    ${p.station ? `<div class="sub">🚇 ${esc(p.station.name)}역 ${p.station.m}m</div>` : ""}${menu}${menu && p.items.length ? `<div class="sub">${asOfText(p)}</div>` : ""}${p.warn ? `<div class="sub">⚠️ ${esc(p.warn)}</div>` : ""}${p.reason ? `<div class="sub">💡 ${esc(p.reason)}</div>` : ""}
+    ${p.station ? `<div class="sub">🚇 ${esc(p.station.name)}역 ${p.station.m}m</div>` : ""}${hoursHtml(p)}${menu}${menu && p.items.length ? `<div class="sub">${asOfText(p)}</div>` : ""}${p.warn ? `<div class="sub">⚠️ ${esc(p.warn)}</div>` : ""}${p.reason ? `<div class="sub">💡 ${esc(p.reason)}</div>` : ""}
     <div class="links">${/^https?:\/\//.test(p.video) ? `<button data-video="${esc(p.video)}">▶ 영상 보기</button>` : ""}
     <a href="${naverLink(p)}" target="_blank" rel="noopener">영업시간·리뷰 (네이버)</a>
     <a href="https://map.naver.com/p/search/${encodeURIComponent(p.address.replace(/\([^)]*\)/g, "").split(",")[0].trim())}" target="_blank" rel="noopener">주소로 찾기</a></div></div>`;

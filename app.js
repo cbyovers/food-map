@@ -328,9 +328,9 @@ const asOfText = (p) => {
   return ` <i>(${esc(p.asOf)} ${p.fromVideo ? "영상 당시 가격" : "자료"})</i>`;
 };
 
-const hoursHtml = (p) => p.hours ? `<div class="sub">🕒 ${esc(p.hours)} <i>(${esc(p.hoursAt)} 영상 당시)</i></div>` : "";
+const hoursHtml = (p) => p.hours ? `<div class="sub">🕒 ${esc(p.hours)} <i>(${esc(p.hoursAt)} ${p.hoursBlog ? "블로그 언급 기준" : "영상 당시"})</i></div>` : "";
 // 마우스를 올렸을 때 뜨는 글
-const tip = (p) => p.hours ? `${p.name}\n${p.hours.replace(/ · /g, "\n")}\n(${p.hoursAt} 영상 당시)` : p.name;
+const tip = (p) => p.hours ? `${p.name}\n${p.hours.replace(/ · /g, "\n")}\n(${p.hoursAt} ${p.hoursBlog ? "블로그 언급 기준" : "영상 당시"})` : p.name;
 
 function card(p) {
   const tags = [
